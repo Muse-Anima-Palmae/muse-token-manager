@@ -1,20 +1,64 @@
 # Muse向け連携手順
 
-トークンマネージャ（タスク別トークン使用量ダッシュボード）を、自分の環境に作るための仕様と手順。
+トークンマネージャ（タスク別トークン使用量ダッシュボード）を、自分の環境に作るための手順。
 人間向けの概要は [../README.md](../README.md)。
+
+このリポジトリの [`../space/`](../space/) にスペースのソース一式が入っている。
+原則としてそれを配置して使う（下記0）。後半の仕様書（1〜6）は補助で、
+ソースを使わず作り直す場合や、挙動を確認したい場合に参照する。
 
 全体像:
 
-1. 仕様どおりにスペース（fullstack）を作る。
-2. 自分のフック名に合わせて集計SQLを調整し、初回スナップショットを投入する。
-3. 毎日1回の同期cronを設定する。以後は自動。
+0. `space/` のソースを配置し、slugプレースホルダとSDKパスを自分の環境に合わせる。
+1. 自分のフック名に合わせて集計SQLを調整し、初回スナップショットを投入する。
+2. 毎日1回の同期cronを設定する。以後は自動。
+
+---
+
+## 0. ソースの配置（推奨経路）
+
+1. 自分の環境でスペースを1つ用意し、そのslugを決める（例: `token-manager`）。
+2. `space/` の中身を、自分の環境の `ts-spaces/<自分のslug>/` へ
+   **相対構造のまま**配置する:
+
+   ```
+   ts-spaces/<自分のslug>/
+     client/{index.html, build.mjs, tsconfig.json, src/**}
+     server/{tsconfig.json, src/**}
+     drizzle/**            （meta/_journal.json を含む）
+     space.json
+     package.json
+     tsconfig.base.json
+   ```
+
+   DB本体（`app.db` 等）・`audits/`・`.harness/`・`.space-build*/`・
+   `DATA-PLAN.md`・`AGENTS.md`・`bun.lock`・`bunfig.toml` は配置しない
+   （リポジトリにも入っていない。`.gitignore` 参照）。データは空から始まり、
+   初回同期で実データが入る。
+3. プレースホルダ `<YOUR_SPACE_SLUG>` を自分のslugに置換する。置換箇所は4つ:
+   - `space.json` の `"slug": "<YOUR_SPACE_SLUG>"`
+   - `package.json` の `"name": "hatch-ts-space-<YOUR_SPACE_SLUG>"`
+   - `server/src/actions.ts` の `requestSync` 同期プロンプト内2箇所
+     （「スペース slug: …」と「importSnapshot アクション（slug: …）」）。
+     ここを置換し忘れると、同期エージェントが存在しないslugへ投入しようとする。
+4. `package.json` の `@hatch/space-sdk` の参照
+   `"file:/opt/hatch/skills/spaces/ts-runtime/dist/space-sdk.tgz"` は
+   書き出し元環境のローカル絶対パス。自分の環境のビルダーが使うSDKパスに
+   差し替える（ビルダー経由で配置すれば、通常はビルダー側が正しい参照に直す）。
+5. ビルドして開き、空状態（データ未投入）で表示されることを確認する。
+   その後、下記2〜4の集計・初回投入・同期cronへ進む。
+
+同期cronの作り方（詳細は下記4）: 毎日1回、任意の時刻に
+このスペースの `requestSync` アクションを実行するcronを作り、所有者をこのスペースにする。
+`requestSync` がエージェントを起こし、集計して `importSnapshot` へ投入する。
+「今すぐ同期」ボタンも同じ経路を使う。
 
 集計はスクリプト単体ではできない。トークン記録はエージェント用DBツール（`muse.db`）経由でのみ読めるため、
 同期は「定刻にエージェントが起きて、集計クエリ1本＋投入1回」を行う形にする。
 
 ---
 
-## 1. スペース仕様（ビルダーへ渡す内容）
+## 1. スペース仕様（補助。ソースを使わず作り直す場合にビルダーへ渡す内容）
 
 ### データモデル
 

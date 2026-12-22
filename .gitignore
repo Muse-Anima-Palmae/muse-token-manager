@@ -1,0 +1,29 @@
+# Space runtime / local-only artifacts — never commit these.
+# (space/ holds source only; data and build output stay in each environment.)
+app.db
+app.db-shm
+app.db-wal
+**/app.db
+**/app.db-shm
+**/app.db-wal
+audits/
+**/audits/
+.harness/
+**/.harness/
+.space-build*/
+**/.space-build*/
+DATA-PLAN.md
+**/DATA-PLAN.md
+AGENTS.md
+**/AGENTS.md
+bun.lock
+**/bun.lock
+bunfig.toml
+**/bunfig.toml
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+*.tsbuildinfo
+**/*.tsbuildinfo
+icon.*

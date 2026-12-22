@@ -1,0 +1,8 @@
+{
+  "description": "A lightweight dashboard showing token usage by task in descending order.",
+  "entry": "client/dist/index.html",
+  "name": "トークンマネージャ",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "<YOUR_SPACE_SLUG>"
+}

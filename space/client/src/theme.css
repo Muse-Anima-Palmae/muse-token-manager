@@ -1,0 +1,134 @@
+/* Web-font slot: uncomment the line below and put your font there. A web-font
+   @import must come before the Tailwind import — an @import placed after any
+   other rule is a build error, and it is reported against a line number in the
+   expanded Tailwind output, far past the end of this file, so the message
+   cannot point you at the mistake. */
+/* @import url('https://fonts.googleapis.com/css2?family=Your+Font:wght@400..700&display=swap'); */
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --text: #16202e;
+  --dim: #5b6b7d;
+  --border: #dde4ee;
+  --accent: #1d4ed8;
+  --on-accent: #ffffff;
+  --track: #e3eaf4;
+  --warn: #d97706;
+  --radius: 12px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d141f;
+    --surface: #16202e;
+    --text: #e8eef6;
+    --dim: #93a5ba;
+    --border: #26344a;
+    --accent: #5b8cff;
+    --on-accent: #0d141f;
+    --track: #22314a;
+    --warn: #f5a623;
+  }
+}
+
+html,
+body {
+  height: 100%;
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, sans-serif;
+  /* The page itself never scrolls; columns page horizontally and each
+     widget body scrolls independently inside its fixed frame. */
+  overflow: hidden;
+}
+
+/* Independent per-widget scrolling: a thin scrollbar that stays visible
+   (with its track) so the body reads as a scrollable region. */
+.widget-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--dim) var(--track);
+}
+.widget-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.widget-scroll::-webkit-scrollbar-track {
+  background: var(--track);
+  border-radius: 999px;
+}
+.widget-scroll::-webkit-scrollbar-thumb {
+  background: var(--dim);
+  border-radius: 999px;
+}
+
+/* Horizontal column paging: visible scrollbar on PC, hidden on phones
+   where paging is swipe-driven (dots + index show position instead). */
+.columns-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--dim) var(--track);
+}
+.columns-scroll::-webkit-scrollbar {
+  height: 10px;
+}
+.columns-scroll::-webkit-scrollbar-track {
+  background: var(--track);
+  border-radius: 999px;
+}
+.columns-scroll::-webkit-scrollbar-thumb {
+  background: var(--dim);
+  border-radius: 999px;
+}
+@media (max-width: 767px) {
+  .columns-scroll {
+    scrollbar-width: none;
+  }
+  .columns-scroll::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Index chips row: scrollable without a visible bar. */
+.chips-scroll {
+  scrollbar-width: none;
+}
+.chips-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Phone tap targets: at least 32px tall. */
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2rem;
+  }
+}
